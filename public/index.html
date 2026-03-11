@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -21,6 +21,7 @@
       padding:14px 28px; font-size:18px; border-radius:8px; cursor:pointer;
       box-shadow:0 0 10px rgba(0,0,0,0.3);
       position:absolute; bottom:40px;
+      z-index: 5;
     }
     .overlay {
       display:none; position:fixed; inset:0;
@@ -30,7 +31,7 @@
     }
     .form-box {
       background:#fff; color:#333; padding:40px; border-radius:15px;
-      width:400px; box-shadow:0 0 20px rgba(0,0,0,0.4);
+      width:min(400px, 92vw); box-shadow:0 0 20px rgba(0,0,0,0.4);
       text-align:center; position:relative;
     }
     .form-box h2 { margin-bottom:25px; color:#006241; font-size:24px; }
@@ -50,7 +51,7 @@
       box-shadow:0 0 15px rgba(0,0,0,0.3);
     }
     .close-btn {
-      position:absolute; top:20px; right:20px;
+      position:absolute; top:20px; left:20px;
       background:#006241; color:#fff; border:0; padding:8px 16px;
       border-radius:6px; cursor:pointer; font-size:14px;
     }
@@ -59,18 +60,17 @@
 <body>
 
   <div class="full-image">
-    <button class="open-btn" id="openBtn">احصل على العرض ☕️</button>
+    <button class="open-btn" id="openBtn" type="button">احصل على العرض ☕️</button>
   </div>
 
   <div class="overlay" id="overlay">
     <div class="form-box">
-      <button class="close-btn" id="closeBtn">✖️ إغلاق</button>
-      <h2>تسجيل (تجربة)</h2>
+      <button class="close-btn" id="closeBtn" type="button">✖️ إغلاق</button>
+      <h2>تسجيل (محلي)</h2>
 
-      <form id="signupForm">
+      <form id="signupForm" autocomplete="off">
         <input type="email" name="email" placeholder="البريد الإلكتروني" required>
-        <input type="text" name="note" placeholder="ملاحظة تدريبية (بدون معلومات حساسة)" required>
-        <input type="hidden" name="_csrf" id="csrf">
+        <input type="text" name="note" placeholder="ملاحظة تدريبية" required>
         <button type="submit">تسجيل</button>
       </form>
     </div>
@@ -78,40 +78,7 @@
 
   <div class="confirmation" id="confirmationMessage">تم تسجيل طلبك بنجاح ✅</div>
 
-  <script>
-    const overlay = document.getElementById('overlay');
-    document.getElementById('openBtn').onclick = async () => {
-      overlay.style.display = 'flex';
-      const r = await fetch('/api/csrf', { credentials: 'same-origin' });
-      const d = await r.json();
-      document.getElementById('csrf').value = d.csrfToken;
-    };
-    document.getElementById('closeBtn').onclick = () => overlay.style.display = 'none';
-
-    const form = document.getElementById('signupForm');
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      const body = new URLSearchParams(new FormData(form));
-      const res = await fetch('/api/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body,
-        credentials: 'same-origin'
-      });
-
-      if (!res.ok) {
-        alert('حدث خطأ أثناء التسجيل، حاول مرة أخرى.');
-        return;
-      }
-
-      overlay.style.display = 'none';
-      const msg = document.getElementById('confirmationMessage');
-      msg.style.display = 'block';
-      setTimeout(() => { msg.style.display = 'none'; }, 3000);
-      form.reset();
-    });
-  </script>
-
+  <!-- سكربت خارجي -->
+  <script src="/app.js"></script>
 </body>
 </html>
